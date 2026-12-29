@@ -1,0 +1,75 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SeasonBackdrop from '../components/SeasonBackdrop.astro';
+import SeasonScene from '../components/SeasonScene.astro';
+import { SITE_TITLE } from '../consts';
+import { SEASONS } from '../data/seasons';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+// 24x24 outline icons
+const links = [
+	{ label: 'GitHub', href: 'https://github.com/yehee', icon: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.900a3.4 3.4 0 0 0-.9-2.6c3.1-.3 6.4-1.500 6.400-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.900 1S18.700.650 16 2.500a13.4 13.4 0 0 0-7 0C6.300.650 5.100 1 5.100 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.500 3.8c0 5.400 3.300 6.600 6.400 7a3.4 3.4 0 0 0-.9 2.600V22' },
+	{ label: 'Email', href: 'mailto:aliceykim0828@gmail.com', icon: 'M3 5h18v14H3zM3 6l9 7 9-7' },
+	{ label: 'Resume (PDF)', href: '/AliceKim_Resume.pdf', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8' },
+];
+const seasonCss = Object.entries(SEASONS)
+	.map(([name, s]) => `[data-season='${name}']{--bg:${s.bg};--pastel:${s.pastel};--deep:${s.deep}}`)
+	.join('');
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<style is:inline set:html={seasonCss}></style>
+		<script is:inline define:vars={{ names: Object.keys(SEASONS) }}>
+			// Mar–May spring, Jun–Aug summer, Sep–Nov fall, Dec–Feb winter
+			document.documentElement.dataset.season = names[Math.floor(((new Date().getMonth() + 10) % 12) / 3)];
+		</script>
+	</head>
+	<body>
+		<SeasonBackdrop />
+		<header>
+			<a class="name" href="/">{SITE_TITLE}</a>
+			<nav>
+				{links.map(({ label, href, icon }) => (
+					<a href={href} aria-label={label} title={label}>
+						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d={icon} />
+						</svg>
+					</a>
+				))}
+			</nav>
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<SeasonScene />
+
+		<footer>
+			<div class="row" role="group" aria-label="Preview a season">
+				{Object.entries(SEASONS).map(([name, { label, emoji }]) => <button class="pill" data-set-season={name}><span aria-hidden="true">{emoji}</span> {label}</button>)}
+			</div>
+			<small>© {new Date().getFullYear()} Alice Kim</small>
+		</footer>
+
+	</body>
+</html>
+
+<script>
+	const root = document.documentElement;
+	const seasons = [...document.querySelectorAll<HTMLElement>('[data-set-season]')];
+	const setSeason = (season: string) => {
+		root.dataset.season = season;
+		seasons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setSeason === season)));
+	};
+	seasons.forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.setSeason!)));
+	setSeason(root.dataset.season!);
+</script>

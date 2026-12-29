@@ -1,31 +1,5 @@
-/*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap');
 
- @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap');
- 
-:root {
-	--accent: #6DBF76;
-	--accent-light: #D6E8D0;
-	--accent-dark: #1E2B1F;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
-	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
-}
-:root {
-  --color-background: 245,247,244; /* #F5F7F4 */
-  --color-text: 30,43,31; /* #1E2B1F */
-  --gray-gradient: rgba(var(--color-background), 50%), #fff;
-}
-/* Dark mode — triggered by .dark class on <html> */
-html.dark {
-  --color-background: 20,28,21; /* #141C15 */
-  --color-text: 228,237,229; /* #E4EDE5 */
-  --gray-gradient: rgba(var(--color-background), 50%), #000;
-}
 @font-face {
 	font-family: "Atkinson";
 	src: url("/fonts/atkinson-regular.woff") format("woff");
@@ -40,112 +14,44 @@ html.dark {
 	font-style: normal;
 	font-display: swap;
 }
-body {
-	font-family: "Atkinson", 'Sunflower', sans-serif;
-	margin: 0;
-	padding: 0;
-	text-align: left;
-	background-size: 100% 600px;
-	word-wrap: break-word;
-	overflow-wrap: break-word;
-	font-size: 20px;
-	line-height: 1.7;
-	background: linear-gradient(rgb(var(--color-background))) no-repeat;
-	color: rgb(var(--color-text));
-	transition: background-color 0.2s, color 0.2s;
-}
-main {
-	width: 720px;
-	max-width: calc(100% - 2em);
-	margin: auto;
-	padding: 3em 1em;
-}
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	font-family: "Lora", serif;
-	margin: 0 0 0.5rem 0;
-	line-height: 1.2;
-}
-h1 {
-	font-size: 3.052em;
-}
-h2 {
-	font-size: 2.441em;
-}
-h3 {
-	font-size: 1.953em;
-}
-h4 {
-	font-size: 1.563em;
-}
-h5 {
-	font-size: 1.25em;
-}
-strong,
-b {
-	font-weight: 700;
-}
-a {
-	color: var(--accent);
-}
-a:hover {
-	color: var(--accent);
-}
-p {
-	margin-bottom: 1em;
-}
-.prose p {
-	margin-bottom: 2em;
-}
-textarea {
-	width: 100%;
-	font-size: 16px;
-}
-input {
-	font-size: 16px;
-}
-table {
-	width: 100%;
-}
-img {
-	max-width: 100%;
-	height: auto;
-	border-radius: 8px;
-}
-code {
-	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
-	border-radius: 2px;
-}
-pre {
-	padding: 1.5em;
-	border-radius: 8px;
-}
-pre > code {
-	all: unset;
-}
-blockquote {
-	border-left: 4px solid var(--accent);
-	padding: 0 0 0 20px;
-	margin: 0;
-	font-size: 1.333em;
-}
-hr {
-	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
-}
-@media (max-width: 720px) {
-	body {
-		font-size: 18px;
-	}
-	main {
-		padding: 1em;
-	}
-}
+body { margin: 0; font: 20px/1.7 'Atkinson', 'Sunflower', sans-serif; overflow-wrap: break-word; }
+h1, h2, h3, h4 { font-family: 'Lora', 'Sunflower', serif; line-height: 1.25; margin: 0 0 0.5rem; }
+img { max-width: 100%; height: auto; border-radius: 12px; }
+body { background: var(--bg); color: #3b3a39; transition: background-color 0.4s; }
+header, main, footer { width: min(40rem, 100% - 2.5rem); margin-inline: auto; }
+main { padding: 0; }
+header, footer { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+nav { display: flex; gap: 1.25rem; }
+a { color: inherit; text-decoration-color: var(--deep); text-underline-offset: 0.2em; transition: color 0.3s; }
+a:hover { color: var(--deep); }
+.name { font: 700 1.8rem 'Sunflower', sans-serif; text-decoration: none; }
+.hero { padding-block: 4rem; }
+.hero h1 { font-size: clamp(2.4rem, 9vw, 3.8rem); font-weight: 400; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; margin: 0; }
+.intro { max-width: 30rem; }
+.vibe { font: 1.25rem/2 'Lora', 'Sunflower', serif; min-height: 5rem; }
+#typed { background: linear-gradient(transparent 55%, var(--pastel) 55%); transition: background 0.4s; }
+#typed::after { content: '|'; color: var(--deep); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.pill { font: inherit; font-size: 0.85rem; color: inherit; background: transparent; border: 1px solid var(--pastel); border-radius: 99px; padding: 0.25rem 0.9rem; cursor: pointer; transition: background-color 0.3s, border-color 0.3s; }
+.pill:hover, .pill[aria-pressed='true'] { background: var(--pastel); }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.notes { list-style: none; padding: 0; }
+.notes li { padding-block: 1.25rem; border-bottom: 2px dotted var(--pastel); }
+.notes li p { margin: 0.25rem 0; }
+footer { padding-top: 1rem; }
+@media (prefers-reduced-motion: reduce) { *, #typed::after { transition: none !important; animation: none; } }
+
+/* Blog posts */
+.post h1 { font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 400; }
+.post { padding-top: 2rem; }
+.post img { display: block; margin: 1.5rem auto; }
+.post blockquote { margin: 0; padding-left: 1.25rem; border-left: 4px solid var(--pastel); }
+.post hr { border: 0; border-top: 2px dotted var(--pastel); margin-block: 1.5rem; }
+.post pre { padding: 1rem; border-radius: 12px; overflow-x: auto; }
+@media (max-width: 720px) { body { font-size: 18px; } }
 
 .sr-only {
 	border: 0;
