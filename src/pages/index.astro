@@ -25,7 +25,7 @@ const links = [
 const seasonCss = Object.entries(SEASONS)
 	.map(([name, s]) => `[data-season='${name}']{--bg:${s.bg};--pastel:${s.pastel};--deep:${s.deep}}`)
 	.join('');
-const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const day = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <!doctype html>
