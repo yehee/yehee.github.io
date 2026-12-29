@@ -1,6 +1,7 @@
 ---
 title: 'Tress of the Emerald Sea (2023) - Brandon Sanderson'
 description: 'Book report'
+category: 'books'
 pubDate: 'Apr 04 2026'
 heroImage: '../../assets/tress-of-the-emerald-sea.jpg'
 ---

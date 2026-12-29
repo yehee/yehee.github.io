@@ -1,27 +1,174 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import SeasonBackdrop from '../components/SeasonBackdrop.astro';
+import SeasonScene from '../components/SeasonScene.astro';
+import CatRunner from '../components/CatRunner.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SEASONS } from '../data/seasons';
+import { CATEGORIES, notes, vibes, type Note } from '../data/notes';
+
+const posts: Note[] = (await getCollection('blog')).map(({ id, data }) => ({
+	title: data.title,
+	text: data.description,
+	category: data.category,
+	date: data.pubDate.toISOString().slice(0, 10),
+	href: `/blog/${id}/`,
+}));
+const entries = [...notes, ...posts].sort((a, b) => b.date.localeCompare(a.date));
+// 24x24 outline icons
+const links = [
+	{ label: 'GitHub', href: 'https://github.com/yehee', icon: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.900a3.4 3.4 0 0 0-.9-2.6c3.1-.3 6.4-1.500 6.400-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.900 1S18.700.650 16 2.500a13.4 13.4 0 0 0-7 0C6.300.650 5.100 1 5.100 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.500 3.8c0 5.400 3.300 6.600 6.400 7a3.4 3.4 0 0 0-.9 2.600V22' },
+	{ label: 'Email', href: 'mailto:aliceykim0828@gmail.com', icon: 'M3 5h18v14H3zM3 6l9 7 9-7' },
+	{ label: 'Resume (PDF)', href: '/AliceKim_Resume.pdf', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8' },
+];
+const seasonCss = Object.entries(SEASONS)
+	.map(([name, s]) => `[data-season='${name}']{--bg:${s.bg};--pastel:${s.pastel};--deep:${s.deep}}`)
+	.join('');
+const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style is:inline set:html={seasonCss}></style>
+		<script is:inline define:vars={{ names: Object.keys(SEASONS) }}>
+			// Mar–May spring, Jun–Aug summer, Sep–Nov fall, Dec–Feb winter
+			document.documentElement.dataset.season = names[Math.floor(((new Date().getMonth() + 10) % 12) / 3)];
+		</script>
 	</head>
-	<body>
-		<Header />
+	<body class="home">
+		<SeasonBackdrop />
+		<header>
+			<a class="name" href="/">{SITE_TITLE}</a>
+			<nav>
+				{links.map(({ label, href, icon }) => (
+					<a href={href} aria-label={label} title={label}>
+						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d={icon} />
+						</svg>
+					</a>
+				))}
+			</nav>
+		</header>
+
 		<main>
-			<h1>Hi, I'm Alice!</h1>
-			<p>
-				This is a place where I simply blog about things I come across in my life.
-			</p>
-			<p>
-				Browse the <a href="/blog">blog</a> to see what I've been writing about lately — and feel free
-				to reach out anytime. 🌱
-			</p>
+			<section class="hero">
+				<h1>Hi, I’m Alice.</h1>
+				<p class="intro">A small garden of notes on books, movies, projects and things I pick up along the way.</p>
+				<p class="vibe">Today’s vibe: <span id="typed" aria-hidden="true"></span><span class="sr-only" id="spoken" aria-live="polite"></span></p>
+				<div class="row">
+					<button class="pill" id="next-vibe" data-vibes={JSON.stringify(vibes)}>Another thought</button>
+					<button class="pill" id="lucky">I'm feeling lucky 🐾</button>
+				</div>
+			</section>
+
+			<section aria-labelledby="notes-title">
+				<h2 id="notes-title">Field notes</h2>
+				<div class="row" role="group" aria-label="Filter notes">
+					{['all', ...CATEGORIES].map((c) => <button class="pill" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>{c}</button>)}
+				</div>
+				<ul>
+					{entries.map((n) => (
+						<li data-category={n.category}>
+							<h3>{n.href ? <a href={n.href}>{n.title}</a> : n.title}</h3>
+							<p>{n.text}</p>
+							<small><time datetime={n.date}>{day.format(new Date(n.date))}</time> in {n.category}</small>
+						</li>
+					))}
+				</ul>
+				<p id="empty" hidden>Nothing planted here yet.</p>
+			</section>
 		</main>
-		<Footer />
+
+		<SeasonScene />
+
+		<footer>
+			<div class="row" role="group" aria-label="Preview a season">
+				{Object.entries(SEASONS).map(([name, { label, emoji }]) => <button class="pill" data-set-season={name}><span aria-hidden="true">{emoji}</span> {label}</button>)}
+			</div>
+			<small>© {new Date().getFullYear()} Alice Kim</small>
+		</footer>
+
+		<CatRunner />
 	</body>
 </html>
+
+<style is:global>
+	body.home { background: var(--bg); color: #3b3a39; transition: background-color 0.4s; }
+	.home header, .home main, .home footer { width: min(40rem, 100% - 2.5rem); margin-inline: auto; }
+	.home main { padding: 0; }
+	.home header, .home footer { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+	.home nav { display: flex; gap: 1.25rem; }
+	.home a { color: inherit; text-decoration-color: var(--deep); text-underline-offset: 0.2em; transition: color 0.3s; }
+	.home a:hover { color: var(--deep); }
+	.home .name { font: 700 1.8rem 'Sunflower', sans-serif; text-decoration: none; }
+	.home .hero { padding-block: 4rem; }
+	.home h1 { font-size: clamp(2.4rem, 9vw, 3.8rem); font-weight: 400; }
+	.home h2 { font-size: 1.5rem; }
+	.home h3 { font-size: 1.15rem; margin: 0; }
+	.home .intro { max-width: 30rem; }
+	.home .vibe { font: 1.25rem/2 'Lora', 'Sunflower', serif; min-height: 5rem; }
+	#typed { background: linear-gradient(transparent 55%, var(--pastel) 55%); transition: background 0.4s; }
+	#typed::after { content: '|'; color: var(--deep); animation: blink 1s steps(1) infinite; }
+	@keyframes blink { 50% { opacity: 0; } }
+	.home .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+	.pill { font: inherit; font-size: 0.85rem; color: inherit; background: transparent; border: 1px solid var(--pastel); border-radius: 99px; padding: 0.25rem 0.9rem; cursor: pointer; transition: background-color 0.3s, border-color 0.3s; }
+	.pill:hover, .pill[aria-pressed='true'] { background: var(--pastel); }
+	.home :focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+	.home ul { list-style: none; padding: 0; }
+	.home li { padding-block: 1.25rem; border-bottom: 2px dotted var(--pastel); }
+	.home li p { margin: 0.25rem 0; }
+	.home footer { padding-top: 1rem; }
+	@media (prefers-reduced-motion: reduce) { .home *, #typed::after { transition: none !important; animation: none; } }
+</style>
+
+<script>
+	const $$ = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+	const byId = (id: string) => document.getElementById(id)!;
+	const root = document.documentElement;
+
+	// Season preview (a reload returns to the real season)
+	const seasons = $$('[data-set-season]');
+	const setSeason = (season: string) => {
+		root.dataset.season = season;
+		seasons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setSeason === season)));
+	};
+	seasons.forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.setSeason!)));
+	setSeason(root.dataset.season!);
+
+	// Typewriter
+	const vibes: string[] = JSON.parse(byId('next-vibe').dataset.vibes!);
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+	let index = Math.floor(Math.random() * vibes.length);
+	let timer: number | undefined;
+	const type = () => {
+		const line = vibes[index];
+		let length = still.matches ? line.length : 0;
+		clearInterval(timer);
+		byId('spoken').textContent = line;
+		byId('typed').textContent = line.slice(0, length);
+		timer = window.setInterval(() => {
+			byId('typed').textContent = line.slice(0, ++length);
+			if (length >= line.length) clearInterval(timer);
+		}, 45);
+	};
+	byId('next-vibe').addEventListener('click', () => {
+		index = (index + 1) % vibes.length;
+		type();
+	});
+	type();
+
+	// Filters
+	const filters = $$('[data-filter]');
+	filters.forEach((button) =>
+		button.addEventListener('click', () => {
+			const { filter } = button.dataset;
+			filters.forEach((f) => f.setAttribute('aria-pressed', String(f === button)));
+			const items = $$('li[data-category]');
+			items.forEach((li) => (li.hidden = filter !== 'all' && li.dataset.category !== filter));
+			byId('empty').hidden = items.some((li) => !li.hidden);
+		}),
+	);
+</script>

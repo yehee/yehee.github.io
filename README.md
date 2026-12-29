@@ -6,6 +6,37 @@ This blog is where I write about tech, projects I'm working on, and whatever els
 
 🔗 **Live site:** [yehee.github.io](https://yehee.github.io)
 
+## Adding a note
+
+The home page lists everything newest first. The `category` decides which filter it shows under: `projects`, `books`, `movies` or `random`.
+
+**Short note:** add an entry to the `notes` list in `src/data/notes.ts`.
+
+```ts
+{
+	title: 'Book or project name',
+	text: 'One or two sentences about it.',
+	category: 'books', // or 'projects'
+	date: '2027-01-15', // YYYY-MM-DD
+	href: 'https://example.com', // optional link
+},
+```
+
+**Longer post:** create a file such as `src/content/blog/my-book.md`. It gets its own page and appears on the home page automatically.
+
+```md
+---
+title: 'Book or project name'
+description: 'The short line shown on the home page'
+category: 'books'
+pubDate: '2027-01-15'
+---
+
+Write your post here.
+```
+
+Run `npm run dev` to preview, then commit and push.
+
 ## Project Structure
 
 ```text

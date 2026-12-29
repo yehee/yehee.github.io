@@ -41,7 +41,7 @@ html.dark {
 	font-display: swap;
 }
 body {
-	font-family: "Atkinson", sans-serif;
+	font-family: "Atkinson", 'Sunflower', sans-serif;
 	margin: 0;
 	padding: 0;
 	text-align: left;
