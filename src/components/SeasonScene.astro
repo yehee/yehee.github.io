@@ -1,0 +1,31 @@
+<canvas id="scene" width="200" height="24" aria-hidden="true"></canvas>
+
+<style>
+	canvas { display: block; width: min(40rem, 100% - 2.5rem); height: auto; margin: 3rem auto 0; image-rendering: pixelated; border-radius: 0; }
+</style>
+
+<script>
+	import { currentSeason, sprite } from '../data/seasons';
+
+	const ctx = (document.getElementById('scene') as HTMLCanvasElement).getContext('2d')!;
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+	function frame(now: number) {
+		const season = currentSeason();
+		const summer = document.documentElement.dataset.season === 'summer';
+		const tick = still.matches ? 0 : Math.floor(now / 600);
+		ctx.clearRect(0, 0, 200, 24);
+		ctx.fillStyle = season.pastel;
+		ctx.fillRect(0, 21, 200, 3);
+		// The swim ring bobs; in summer the ground becomes rippling pool water.
+		season.scene.forEach((rows, i) => sprite(ctx, rows, 150 + i * 18, summer ? 21 + (tick % 2) : 21));
+		if (summer) {
+			ctx.fillStyle = season.pastel;
+			ctx.fillRect(0, 20, 200, 4);
+			ctx.fillStyle = '#ffffff';
+			for (let x = tick % 12; x < 200; x += 12) ctx.fillRect(x, 21, 4, 1);
+		}
+		requestAnimationFrame(frame);
+	}
+	requestAnimationFrame(frame);
+</script>

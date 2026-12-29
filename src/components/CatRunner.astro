@@ -1,0 +1,151 @@
+<dialog id="runner" aria-label="Cat runner mini-game">
+	<button id="runner-close" aria-label="Close game">✕</button>
+	<canvas width="600" height="200" tabindex="0" aria-label="Press Space, Up arrow or tap to jump"></canvas>
+</dialog>
+
+<style>
+	dialog { width: min(600px, 100% - 1.5rem); padding: 0; border: 0; border-radius: 16px; background: var(--bg); }
+	dialog::backdrop { background: rgb(59 58 57 / 0.45); }
+	canvas { display: block; width: 100%; height: auto; border-radius: 0; touch-action: none; cursor: pointer; }
+	button { position: absolute; top: 0.4rem; right: 0.6rem; border: 0; background: none; color: #3b3a39; cursor: pointer; font-size: 1rem; }
+</style>
+
+<script>
+	import { currentSeason, sprite as draw8 } from '../data/seasons';
+	const dialog = document.getElementById('runner') as HTMLDialogElement;
+	const canvas = dialog.querySelector('canvas')!;
+	const close = document.getElementById('runner-close')!;
+	const ctx = canvas.getContext('2d')!;
+	const GROUND = 170;
+	const CAT_X = 50;
+	const INK = '#3b3a39';
+
+	type State = 'ready' | 'running' | 'over';
+	let state: State, y: number, speed: number, score: number, gap: number, last: number, overAt: number, frame: number;
+	let things: { x: number; rows: string[] }[];
+	let velocity = 0;
+	let best = 0;
+	try { best = Number(localStorage.getItem('cat-best')) || 0; } catch {}
+
+	function reset() {
+		state = 'ready';
+		y = velocity = score = overAt = 0;
+		speed = 260;
+		gap = 200;
+		things = [];
+	}
+
+	function jump() {
+		if (state === 'over') {
+			if (performance.now() - overAt < 400) return;
+			reset();
+		}
+		state = 'running';
+		if (y === 0) velocity = 520;
+	}
+
+	function update(dt: number) {
+		velocity -= 1500 * dt;
+		y = Math.max(0, y + velocity * dt);
+		if (y === 0) velocity = 0;
+		speed += 6 * dt;
+		score += dt * 10;
+		gap -= speed * dt;
+		if (gap <= 0) {
+			const { obstacles } = currentSeason();
+			things.push({ x: 620, rows: obstacles[Math.floor(Math.random() * obstacles.length)] });
+			gap = speed * (0.9 + Math.random() * 0.8);
+		}
+		things.forEach((t) => (t.x -= speed * dt));
+		things = things.filter((t) => t.x > -40);
+		// Hitbox is a little smaller than the drawing, to be forgiving.
+		if (things.some((t) => t.x < CAT_X + 48 && t.x + t.rows[0].length * 3 > CAT_X + 8 && y < t.rows.length * 3 - 4)) {
+			state = 'over';
+			overAt = performance.now();
+			best = Math.max(best, Math.floor(score));
+			try { localStorage.setItem('cat-best', String(best)); } catch {}
+		}
+	}
+
+	// Pixel art: d = outline, p = pastel, k = eyes, . = empty
+	const CAT = [
+		'..........d.....d.',
+		'.........dpd...dpd',
+		'.dd......dppdddppd',
+		'dppd.....dpppppppd',
+		'dpd......dppkppkpd',
+		'dpd......dppkppkpd',
+		'dpd......dpdppppdd',
+		'.dpddddddddppppppd',
+		'..dpppppppppddddd.',
+		'..dppppppppppppd..',
+		'..dppppppppppppd..',
+	];
+	const LEGS = [
+		['..dpddpd..dpddpd..', '..dd..dd..dd..dd..'],
+		['...dpdpd...dpdpd..', '...dd.dd...dd.dd..'],
+	];
+	const PLANT = ['..pp..', '.pppp.', 'pppppp', '.pddp.', '..dd..'];
+	const POT = ['dddddd', 'dppppd', '.dddd.', '.dddd.'];
+
+	const HAT = ['....ww', '...rr.', '..rrr.', 'wwwwww'];
+
+	function drawCat() {
+		const step = state === 'running' && y === 0 ? Math.floor(score * 1.2) % 2 : 0;
+		draw8(ctx, [...CAT, ...LEGS[step]], CAT_X, GROUND - y, 3);
+		if (document.documentElement.dataset.season === 'winter') draw8(ctx, HAT, CAT_X + 33, GROUND - y - 33, 3);
+	}
+
+	function draw() {
+		ctx.clearRect(0, 0, 600, 200);
+		const { pastel, particle, obstacles } = currentSeason();
+		ctx.fillStyle = pastel;
+		ctx.fillRect(0, GROUND, 600, 30);
+		[90, 230, 370, 520].forEach((x, i) => draw8(ctx, particle, x, 50 + (i % 2) * 24, 3));
+		things.forEach(({ x, rows }) => draw8(ctx, rows, x, GROUND, 3));
+		drawCat();
+		ctx.fillStyle = INK;
+		ctx.font = '14px Atkinson, sans-serif';
+		ctx.textAlign = 'left';
+		ctx.fillText(`Score ${Math.floor(score)}   Best ${best}`, 16, 24);
+		ctx.textAlign = 'center';
+		if (state === 'ready') ctx.fillText('Press Space or tap to jump', 300, 80);
+		if (state === 'over') ctx.fillText('Bonk. Press Space or tap to try again', 300, 80);
+	}
+
+	function loop(now: number) {
+		const dt = Math.min((now - last) / 1000, 0.05);
+		last = now;
+		if (state === 'running') update(dt);
+		draw();
+		frame = requestAnimationFrame(loop);
+	}
+
+	function open() {
+		if (dialog.open) return;
+		reset();
+		dialog.showModal(); // Esc and focus trapping come built in
+		canvas.focus();
+		const scale = window.devicePixelRatio || 1;
+		canvas.width = 600 * scale;
+		canvas.height = 200 * scale;
+		ctx.setTransform(scale, 0, 0, scale, 0, 0);
+		last = performance.now();
+		frame = requestAnimationFrame(loop);
+	}
+
+	document.getElementById('lucky')?.addEventListener('click', open);
+	document.addEventListener('keydown', (e) => {
+		if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+		if (e.code === 'KeyG') open();
+	});
+	dialog.addEventListener('keydown', (e) => {
+		if (e.target === close || !['Space', 'ArrowUp'].includes(e.code)) return;
+		e.preventDefault();
+		if (!e.repeat) jump();
+	});
+	canvas.addEventListener('pointerdown', jump);
+	close.addEventListener('click', () => dialog.close());
+	dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+	dialog.addEventListener('close', () => cancelAnimationFrame(frame));
+</script>
